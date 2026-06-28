@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jawi Pintar — Belajar Huruf Jawi</title>
+<style>
+  :root{
+    --kuning:#ffd23f; --kuning-d:#e6b800;
+    --biru:#3a9bdc; --biru-d:#2176ae;
+    --hijau:#5fc97f; --hijau-d:#3da85d;
+    --merah:#ff6b6b; --oren:#ff924c;
+    --ungu:#7c5cff; --krim:#fff9ec;
+    --gelap:#234; --teks:#2a2f45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
+    background:linear-gradient(160deg,#aee5ff 0%,#d8f3ff 40%,#fff4d6 100%);
+    color:var(--teks);min-height:100vh;padding:16px;overflow-x:hidden;
+  }
+  .scene-cloud{position:fixed;border-radius:50%;background:#fff;opacity:.7;filter:blur(2px);z-index:0;}
+  .wrap{max-width:980px;margin:0 auto;position:relative;z-index:1;}
+  header.top{text-align:center;margin:6px 0 18px;}
+  header.top h1{
+    font-size:clamp(28px,6vw,46px);color:#fff;
+    text-shadow:2px 3px 0 var(--ungu),4px 6px 0 rgba(0,0,0,.12);
+    letter-spacing:1px;
+  }
+  header.top p{color:#2176ae;font-weight:bold;margin-top:4px;font-size:clamp(13px,3vw,17px);}
+
+  /* MENU */
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:8px;}
+  .card{
+    border:none;border-radius:24px;padding:26px 20px;cursor:pointer;color:#fff;
+    box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 24px rgba(0,0,0,.12);
+    transition:transform .12s,box-shadow .12s;text-align:center;
+  }
+  .card:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .card .ic{font-size:54px;display:block;margin-bottom:8px;line-height:1;}
+  .card h2{font-size:24px;margin-bottom:6px;}
+  .card p{font-size:14px;opacity:.95;font-weight:bold;}
+  .c-carta{background:linear-gradient(145deg,#3a9bdc,#2176ae);}
+  .c-sambung{background:linear-gradient(145deg,#ff924c,#ff6b6b);}
+  .c-uji{background:linear-gradient(145deg,#5fc97f,#3da85d);}
+  .c-detehu{background:linear-gradient(145deg,#9b7bff,#6a3fe0);}
+  .c-eja{background:linear-gradient(145deg,#ff8fb1,#ff5e8a);}
+
+  /* SCREENS */
+  .screen{display:none;animation:pop .25s ease;}
+  .screen.active{display:block;}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  .panel{background:var(--krim);border-radius:26px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);border:4px solid #fff;}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:16px;padding:10px 18px;font-weight:bold;font-size:16px;cursor:pointer;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.2);font-family:inherit;transition:transform .1s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2);}
+  .btn-back{background:var(--ungu);}
+  .btn-y{background:var(--kuning);color:#5a4500;box-shadow:0 4px 0 var(--kuning-d);}
+  .btn-b{background:var(--biru);box-shadow:0 4px 0 var(--biru-d);}
+  .btn-g{background:var(--hijau);box-shadow:0 4px 0 var(--hijau-d);}
+  .title-tag{font-size:22px;font-weight:bold;color:var(--gelap);}
+
+  /* CARTA */
+  .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px;}
+  .chip{padding:8px 16px;border-radius:30px;font-weight:bold;color:#fff;cursor:pointer;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.15);}
+  .chip.vokal{background:var(--kuning);color:#5a4500;}
+  .chip.konsonan{background:var(--biru);}
+  .chip.digraf{background:var(--hijau);}
+  .chip.dim{opacity:.4;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;}
+  .huruf{
+    border-radius:18px;padding:12px 6px 10px;text-align:center;cursor:pointer;color:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,.16);transition:transform .1s;user-select:none;
+  }
+  .huruf:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.16);}
+  .huruf.vokal{background:var(--kuning);color:#5a4500;}
+  .huruf.konsonan{background:var(--biru);}
+  .huruf.digraf{background:var(--hijau);}
+  .huruf .jw{font-size:40px;line-height:1.1;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;}
+  .huruf .rm{font-size:20px;font-weight:bold;margin-top:2px;text-transform:uppercase;}
+  .hide{display:none!important;}
+
+  /* DETEHU */
+  .dt-headrow{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px;text-align:center;font-weight:bold;color:var(--ungu);margin:6px 0;font-size:14px;}
+  .dt-row{
+    display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px;align-items:center;
+    background:#fff;border-radius:16px;padding:8px;margin-bottom:8px;box-shadow:0 3px 8px rgba(0,0,0,.07);cursor:pointer;
+    transition:transform .1s;
+  }
+  .dt-row:active{transform:scale(.98);}
+  .dt-name{display:flex;flex-direction:column;align-items:center;background:linear-gradient(145deg,#9b7bff,#6a3fe0);color:#fff;border-radius:12px;padding:6px 0;}
+  .dt-name .jw{font-size:34px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;line-height:1;}
+  .dt-name .rm{font-size:15px;font-weight:bold;text-transform:uppercase;}
+  .dt-form{font-size:38px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;color:var(--biru-d);text-align:center;background:#f3f7ff;border-radius:10px;padding:4px 0;min-height:48px;}
+
+  /* EJA & LABEL */
+  .word-rumi{text-align:center;font-size:40px;font-weight:bold;letter-spacing:8px;color:var(--ungu);margin:10px 0 4px;text-transform:uppercase;}
+  .eja-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  .train{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;direction:rtl;padding:10px;background:#eef6ff;border-radius:16px;margin:8px 0;}
+  .car{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .slot{
+    width:62px;height:62px;border-radius:14px;border:3px dashed #b9c9dc;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:40px;
+    font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;color:var(--biru-d);transition:.15s;
+  }
+  .slot.filled{border-style:solid;border-color:var(--hijau);background:#eaffef;}
+  .slot.active{border-color:var(--oren);box-shadow:0 0 0 4px rgba(255,146,76,.25);}
+  .car .lab{font-size:16px;font-weight:bold;color:#789;text-transform:uppercase;direction:ltr;}
+  .tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0;}
+  .tile{
+    width:60px;height:60px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(145deg,#ffd23f,#e6b800);color:#5a4500;
+    font-size:38px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;
+    box-shadow:0 5px 0 #c79b00;transition:transform .1s;
+  }
+  .tile:active{transform:translateY(4px);box-shadow:0 1px 0 #c79b00;}
+  .tile.used{opacity:.3;pointer-events:none;}
+  .reveal{text-align:center;margin-top:10px;}
+  .reveal .big-word{font-size:54px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;color:var(--hijau-d);direction:rtl;}
+  .reveal .note{font-size:14px;font-weight:bold;color:#789;}
+
+  /* big letter popup */
+  .pop-over{position:fixed;inset:0;background:rgba(20,30,50,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .pop-over.show{display:flex;}
+  .pop-card{background:#fff;border-radius:28px;padding:30px 36px;text-align:center;max-width:340px;border:6px solid var(--kuning);}
+  .pop-card .big-jw{font-size:110px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;color:var(--biru-d);line-height:1;}
+  .pop-card .big-rm{font-size:46px;font-weight:bold;color:var(--oren);text-transform:uppercase;margin-top:6px;}
+  .pop-card .tag{margin-top:10px;font-size:16px;font-weight:bold;color:#888;}
+
+  /* SAMBUNG GAME */
+  .game-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .score-pill{background:#fff;border-radius:20px;padding:8px 16px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.1);font-size:16px;}
+  .boat-stage{text-align:center;padding:14px 0;}
+  .q-letter{
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+    width:150px;height:150px;border-radius:50%;background:linear-gradient(145deg,#fff,#eef6ff);
+    box-shadow:0 10px 0 #cfe3f5, inset 0 0 0 6px #fff;margin:6px auto 4px;
+  }
+  .q-letter .jw{font-size:78px;font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;color:var(--biru-d);line-height:1;}
+  .q-letter .rm{font-size:18px;font-weight:bold;color:#789;}
+  .ask{font-size:19px;font-weight:bold;margin:10px 0 4px;color:var(--gelap);}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:10px auto;}
+  .ans{
+    border:none;border-radius:20px;padding:18px 12px;cursor:pointer;color:#fff;font-weight:bold;font-size:18px;
+    font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .1s;line-height:1.3;
+  }
+  .ans:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .ans .emo{font-size:34px;display:block;margin-bottom:4px;}
+  .ans-boleh{background:linear-gradient(145deg,#5fc97f,#3da85d);}
+  .ans-roda{background:linear-gradient(145deg,#ff924c,#ff6b6b);}
+  .feedback{text-align:center;min-height:54px;margin-top:10px;font-size:18px;font-weight:bold;}
+  .feedback .ok{color:var(--hijau-d);}
+  .feedback .no{color:var(--merah);}
+  .demo{font-family:"Traditional Arabic","Noto Naskh Arabic","Amiri",serif;font-size:30px;color:var(--biru-d);}
+  .progress{height:14px;background:#e6eef5;border-radius:10px;overflow:hidden;margin:6px 0 2px;}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--hijau),var(--kuning));width:0;transition:width .3s;}
+  .result{text-align:center;padding:20px;}
+  .result .star{font-size:70px;}
+  .result h3{font-size:28px;color:var(--oren);margin:6px 0;}
+  .info-note{background:#eaf6ff;border-left:6px solid var(--biru);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px;font-weight:bold;color:#27506b;}
+  footer{text-align:center;margin:22px 0 6px;color:#3a6b8a;font-size:13px;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="scene-cloud" style="width:120px;height:60px;top:60px;left:5%"></div>
+<div class="scene-cloud" style="width:160px;height:70px;top:120px;right:8%"></div>
+<div class="scene-cloud" style="width:90px;height:50px;top:280px;left:12%"></div>
+
+<div class="wrap">
+  <header class="top">
+    <h1>⛵ Jawi Pintar</h1>
+    <p>Belajar Huruf Jawi untuk UPKK &amp; PSRA</p>
+  </header>
+
+  <!-- MENU -->
+  <section id="menu" class="screen active">
+    <div class="menu-grid">
+      <button class="card c-carta" onclick="go('carta')">
+        <span class="ic">🔤</span><h2>Carta Huruf</h2>
+        <p>Padanan Jawi ↔ Rumi</p>
+      </button>
+      <button class="card c-sambung" onclick="openGame()">
+        <span class="ic">⛵</span><h2>Boleh Awak?</h2>
+        <p>Permainan sambung huruf</p>
+      </button>
+      <button class="card c-detehu" onclick="openDetehu()">
+        <span class="ic">📍</span><h2>Kedudukan Huruf</h2>
+        <p>Depan • Tengah • Hujung</p>
+      </button>
+      <button class="card c-eja" onclick="openEja()">
+        <span class="ic">🚂</span><h2>Eja &amp; Label</h2>
+        <p>Bina perkataan Jawi</p>
+      </button>
+      <button class="card c-uji" onclick="openGame()">
+        <span class="ic">🏆</span><h2>Cabaran Kuiz</h2>
+        <p>Uji kepandaian kamu</p>
+      </button>
+    </div>
+    <div class="info-note" style="margin-top:18px">
+      💡 Klik huruf untuk lihat besar &amp; padanannya. Main "Boleh Awak?" untuk belajar huruf mana boleh bersambung!
+    </div>
+  </section>
+
+  <!-- CARTA HURUF -->
+  <section id="carta" class="screen">
+    <div class="panel">
+      <div class="bar">
+        <button class="btn btn-back" onclick="go('menu')">⬅ Menu</button>
+        <span class="title-tag">🔤 Carta Huruf Jawi &amp; Rumi</span>
+      </div>
+      <div class="legend">
+        <span class="chip vokal" data-f="vokal" onclick="filterC(this)">🟡 Huruf Vokal</span>
+        <span class="chip konsonan" data-f="konsonan" onclick="filterC(this)">🔵 Huruf Konsonan</span>
+        <span class="chip digraf" data-f="digraf" onclick="filterC(this)">🟢 Digraf</span>
+      </div>
+      <div class="grid" id="chart"></div>
+    </div>
+  </section>
+
+  <!-- SAMBUNG GAME -->
+  <section id="sambung" class="screen">
+    <div class="panel">
+      <div class="bar">
+        <button class="btn btn-back" onclick="go('menu')">⬅ Menu</button>
+        <span class="title-tag">⛵ Boleh Awak?</span>
+      </div>
+      <div class="info-note">
+        Sesetengah huruf ialah <b>"Roda Vizz"</b> (ر و د ا ذ ز ء) — ia hanya boleh bersambung dengan huruf <b>sebelumnya</b> sahaja!
+        Huruf lain pula <b>"Boleh Awak"</b> — boleh sambung depan &amp; belakang. Cuba teka! 🚤
+      </div>
+      <div class="game-head">
+        <span class="score-pill">⭐ Markah: <span id="score">0</span></span>
+        <span class="score-pill">📋 Soalan <span id="qnum">1</span>/<span id="qtot">10</span></span>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+
+      <div id="play">
+        <div class="boat-stage">
+          <div class="q-letter">
+            <span class="jw" id="qjw">ب</span>
+            <span class="rm" id="qrm">b</span>
+          </div>
+          <div class="ask">Huruf ini jenis apa?</div>
+        </div>
+        <div class="answers">
+          <button class="ans ans-boleh" onclick="answer(true,this)"><span class="emo">⛵</span>Boleh Awak<br><small>(sambung 2 hala)</small></button>
+          <button class="ans ans-roda" onclick="answer(false,this)"><span class="emo">🛞</span>Roda Vizz<br><small>(sebelum sahaja)</small></button>
+        </div>
+        <div class="feedback" id="fb"></div>
+      </div>
+
+      <div id="done" class="result hide"></div>
+    </div>
+  </section>
+
+  <!-- DETEHU: KEDUDUKAN HURUF -->
+  <section id="detehu" class="screen">
+    <div class="panel">
+      <div class="bar">
+        <button class="btn btn-back" onclick="go('menu')">⬅ Menu</button>
+        <span class="title-tag">📍 Kedudukan Huruf (DETEHU)</span>
+      </div>
+      <div class="info-note">
+        Setiap huruf Jawi berubah bentuk ikut kedudukannya dalam perkataan:
+        <b>DE</b>pan • <b>TE</b>ngah • <b>HU</b>jung. Klik huruf untuk lihat besar! 🔎
+      </div>
+      <div class="dt-headrow">
+        <span>Huruf</span><span>Depan</span><span>Tengah</span><span>Hujung</span>
+      </div>
+      <div id="detehuList"></div>
+    </div>
+  </section>
+
+  <!-- EJA & LABEL -->
+  <section id="eja" class="screen">
+    <div class="panel">
+      <div class="bar">
+        <button class="btn btn-back" onclick="go('menu')">⬅ Menu</button>
+        <span class="title-tag">🚂 Eja &amp; Label</span>
+      </div>
+      <div class="info-note">
+        Bina perkataan! Tekan huruf Jawi yang betul untuk setiap kotak mengikut urutan.
+        Ingat: huruf Jawi disambung dari <b>kanan ke kiri</b> ✋⬅
+      </div>
+      <div class="eja-head">
+        <span class="score-pill">🚂 Perkataan <span id="enum">1</span>/<span id="etot">8</span></span>
+        <span class="score-pill">⭐ Betul: <span id="escore">0</span></span>
+      </div>
+
+      <div id="ejaPlay">
+        <div class="word-rumi" id="wordRumi">MINDA</div>
+        <div class="train" id="train"></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="feedback" id="efb"></div>
+        <div class="reveal hide" id="reveal"></div>
+      </div>
+
+      <div id="ejaDone" class="result hide"></div>
+    </div>
+  </section>
+</div>
+
+<!-- popup -->
+<div class="pop-over" id="popover" onclick="closePop()">
+  <div class="pop-card" onclick="event.stopPropagation()">
+    <div class="big-jw" id="pjw"></div>
+    <div class="big-rm" id="prm"></div>
+    <div class="tag" id="ptag"></div>
+    <button class="btn btn-y" style="margin-top:16px" onclick="closePop()">Tutup ✖</button>
+  </div>
+</div>
+
+<footer>Jawi Pintar • Bahan latihan UPKK &amp; PSRA • Dibina untuk pelajar sekolah rendah<br>
+Ejaan Jawi disahkan mengikut PRPM Dewan Bahasa dan Pustaka (prpm.dbp.gov.my) • Rujukan tambahan: ejawimakmur.my</footer>
+
+<script>
+/* ---------- DATA HURUF ---------- */
+const HURUF = [
+  // vokal
+  {rm:'a',jw:'ا',k:'vokal'},{rm:'e',jw:'ي',k:'vokal'},{rm:'i',jw:'ي',k:'vokal'},
+  {rm:'o',jw:'و',k:'vokal'},{rm:'u',jw:'و',k:'vokal'},
+  // konsonan
+  {rm:'b',jw:'ب',k:'konsonan'},{rm:'c',jw:'چ',k:'konsonan'},{rm:'d',jw:'د',k:'konsonan'},
+  {rm:'f',jw:'ف',k:'konsonan'},{rm:'g',jw:'ݢ',k:'konsonan'},{rm:'h',jw:'ه',k:'konsonan'},
+  {rm:'j',jw:'ج',k:'konsonan'},{rm:'k',jw:'ک',k:'konsonan'},{rm:'l',jw:'ل',k:'konsonan'},
+  {rm:'m',jw:'م',k:'konsonan'},{rm:'n',jw:'ن',k:'konsonan'},{rm:'p',jw:'ڤ',k:'konsonan'},
+  {rm:'q',jw:'ق',k:'konsonan'},{rm:'r',jw:'ر',k:'konsonan'},{rm:'s',jw:'س',k:'konsonan'},
+  {rm:'t',jw:'ت',k:'konsonan'},{rm:'v',jw:'ۏ',k:'konsonan'},{rm:'w',jw:'و',k:'konsonan'},
+  {rm:'y',jw:'ي',k:'konsonan'},{rm:'z',jw:'ز',k:'konsonan'},
+  // digraf
+  {rm:'sy',jw:'ش',k:'digraf'},{rm:'ny',jw:'ڽ',k:'digraf'},{rm:'kh',jw:'خ',k:'digraf'},
+  {rm:'gh',jw:'غ',k:'digraf'},{rm:'ng',jw:'ڠ',k:'digraf'}
+];
+const KTAG={vokal:'Huruf Vokal',konsonan:'Huruf Konsonan',digraf:'Digraf (2 huruf)'};
+
+/* Huruf "Roda Vizz" — hanya sambung dgn huruf sebelumnya */
+const RODA = ['ا','د','ذ','ر','ز','و','ء'];
+
+/* ---------- AUDIO ringkas ---------- */
+let AC;
+function beep(freq,dur,type){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=freq;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.18,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
+    o.start();o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+const sndGood=()=>{beep(660,.12);setTimeout(()=>beep(990,.18),110);};
+const sndBad =()=>beep(180,.25,'square');
+const sndTap =()=>beep(520,.07);
+
+/* ---------- NAVIGASI ---------- */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openGame(){ go('sambung'); startGame(); }
+
+/* ---------- CARTA ---------- */
+function buildChart(){
+  const g=document.getElementById('chart');
+  g.innerHTML='';
+  HURUF.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='huruf '+h.k;d.dataset.k=h.k;
+    d.innerHTML=`<div class="jw">${h.jw}</div><div class="rm">${h.rm}</div>`;
+    d.onclick=()=>{sndTap();showPop(h);};
+    g.appendChild(d);
+  });
+}
+function filterC(el){
+  const f=el.dataset.f;
+  const chips=document.querySelectorAll('.legend .chip');
+  const on=!el.classList.contains('dim');
+  // toggle: if clicked already-active and it's the only active -> show all
+  const active=[...chips].filter(c=>!c.classList.contains('dim')).map(c=>c.dataset.f);
+  let want;
+  if(active.length===chips.length){want=[f];} // first click -> isolate
+  else if(active.includes(f)){want=[];}        // clicking active -> remove
+  else{want=[...active,f];}
+  if(want.length===0) want=[...chips].map(c=>c.dataset.f); // none -> all
+  chips.forEach(c=>c.classList.toggle('dim',!want.includes(c.dataset.f)));
+  document.querySelectorAll('#chart .huruf').forEach(h=>{
+    h.classList.toggle('hide',!want.includes(h.dataset.k));
+  });
+  sndTap();
+}
+function showPop(h){
+  document.getElementById('pjw').textContent=h.jw;
+  document.getElementById('prm').textContent=h.rm;
+  document.getElementById('ptag').textContent=KTAG[h.k]+(RODA.includes(h.jw)?' • 🛞 Roda Vizz':'');
+  document.getElementById('popover').classList.add('show');
+}
+function closePop(){document.getElementById('popover').classList.remove('show');}
+
+/* ---------- GAME SAMBUNG ---------- */
+const TOTAL=10;
+let qi=0,score=0,queue=[],locked=false;
+function uniqLetters(){
+  const seen={},out=[];
+  HURUF.forEach(h=>{if(!seen[h.jw]){seen[h.jw]=1;out.push(h);}});
+  return out;
+}
+function startGame(){
+  qi=0;score=0;locked=false;
+  const pool=uniqLetters();
+  queue=pool.sort(()=>Math.random()-.5).slice(0,TOTAL);
+  while(queue.length<TOTAL) queue.push(pool[Math.floor(Math.random()*pool.length)]);
+  document.getElementById('qtot').textContent=TOTAL;
+  document.getElementById('score').textContent=0;
+  document.getElementById('done').classList.add('hide');
+  document.getElementById('play').classList.remove('hide');
+  nextQ();
+}
+function nextQ(){
+  locked=false;
+  if(qi>=TOTAL){return endGame();}
+  const h=queue[qi];
+  document.getElementById('qjw').textContent=h.jw;
+  document.getElementById('qrm').textContent=h.rm;
+  document.getElementById('qnum').textContent=qi+1;
+  document.getElementById('fb').innerHTML='';
+  document.getElementById('bar').style.width=(qi/TOTAL*100)+'%';
+}
+function answer(saysBoleh,btn){
+  if(locked) return; locked=true;
+  const h=queue[qi];
+  const isBoleh=!RODA.includes(h.jw);   // boleh awak = NOT roda vizz
+  const correct=(saysBoleh===isBoleh);
+  const fb=document.getElementById('fb');
+  if(correct){
+    score++;sndGood();
+    fb.innerHTML=`<span class="ok">✅ Betul! <span class="demo">${h.jw}</span> ialah ${isBoleh?'⛵ Boleh Awak':'🛞 Roda Vizz'}.</span>`;
+  }else{
+    sndBad();
+    fb.innerHTML=`<span class="no">❌ Cuba lagi lain kali! <span class="demo">${h.jw}</span> sebenarnya ${isBoleh?'⛵ Boleh Awak (sambung 2 hala)':'🛞 Roda Vizz (sambung sebelum sahaja)'}.</span>`;
+  }
+  document.getElementById('score').textContent=score;
+  qi++;
+  setTimeout(nextQ,1400);
+}
+function endGame(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('play').classList.add('hide');
+  const d=document.getElementById('done');
+  d.classList.remove('hide');
+  const pct=Math.round(score/TOTAL*100);
+  let stars='⭐',msg='Bagus, teruskan berlatih!';
+  if(pct>=90){stars='🌟🌟🌟';msg='Hebat! Kamu Sifu Jawi!';}
+  else if(pct>=70){stars='🌟🌟';msg='Syabas! Hampir cemerlang!';}
+  else if(pct>=50){stars='🌟';msg='Bagus! Cuba sekali lagi ya.';}
+  d.innerHTML=`<div class="star">${stars}</div>
+    <h3>${msg}</h3>
+    <p style="font-size:20px;font-weight:bold">Markah kamu: ${score} / ${TOTAL} (${pct}%)</p>
+    <div style="margin-top:16px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-g" onclick="startGame()">🔁 Main Lagi</button>
+      <button class="btn btn-back" onclick="go('menu')">🏠 Menu</button>
+    </div>`;
+  if(pct>=70) sndGood();
+}
+
+/* ---------- DETEHU: KEDUDUKAN HURUF ---------- */
+const ZWJ='‍';
+const DETEHU=[
+  {jw:'ا',rm:'a'},{jw:'ب',rm:'b'},{jw:'ت',rm:'t'},{jw:'چ',rm:'c'},{jw:'ج',rm:'j'},
+  {jw:'د',rm:'d'},{jw:'ر',rm:'r'},{jw:'ز',rm:'z'},{jw:'س',rm:'s'},{jw:'ش',rm:'sy'},
+  {jw:'غ',rm:'gh'},{jw:'ڠ',rm:'ng'},{jw:'ف',rm:'f'},{jw:'ڤ',rm:'p'},{jw:'ق',rm:'q'},
+  {jw:'ک',rm:'k'},{jw:'ݢ',rm:'g'},{jw:'ل',rm:'l'},{jw:'م',rm:'m'},{jw:'ن',rm:'n'},
+  {jw:'و',rm:'w'},{jw:'ۏ',rm:'v'},{jw:'ه',rm:'h'},{jw:'خ',rm:'kh'},{jw:'ڽ',rm:'ny'},
+  {jw:'ي',rm:'y'}
+];
+function buildDetehu(){
+  const box=document.getElementById('detehuList');
+  if(box.dataset.done) return; box.dataset.done='1';
+  DETEHU.forEach(h=>{
+    const depan=h.jw+ZWJ, tengah=ZWJ+h.jw+ZWJ, hujung=ZWJ+h.jw;
+    const r=document.createElement('div');
+    r.className='dt-row';
+    r.innerHTML=`<div class="dt-name"><span class="jw">${h.jw}</span><span class="rm">${h.rm}</span></div>
+      <div class="dt-form">${depan}</div>
+      <div class="dt-form">${tengah}</div>
+      <div class="dt-form">${hujung}</div>`;
+    r.onclick=()=>{sndTap();showPop(h);};
+    box.appendChild(r);
+  });
+}
+function openDetehu(){ buildDetehu(); go('detehu'); }
+
+/* ---------- EJA & LABEL ---------- */
+const EJA_WORDS=[
+  {rm:'MINDA', letters:[{j:'م',r:'m'},{j:'ي',r:'i'},{j:'ن',r:'n'},{j:'د',r:'d'},{j:'ا',r:'a'}], jawi:'ميندا'},
+  {rm:'BAPA',  letters:[{j:'ب',r:'b'},{j:'ا',r:'a'},{j:'ڤ',r:'p'}], jawi:'باڤ', note:'Alif akhir digugurkan selepas ڤ — Bapa → باڤ'},
+  {rm:'KAKI',  letters:[{j:'ک',r:'k'},{j:'ا',r:'a'},{j:'ک',r:'k'},{j:'ي',r:'i'}], jawi:'کاکي'},
+  {rm:'MATA',  letters:[{j:'م',r:'m'},{j:'ا',r:'a'},{j:'ت',r:'t'}], jawi:'مات', note:'Alif akhir digugurkan selepas ت — Mata → مات'},
+  {rm:'BATU',  letters:[{j:'ب',r:'b'},{j:'ا',r:'a'},{j:'ت',r:'t'},{j:'و',r:'u'}], jawi:'باتو'},
+  {rm:'NASI',  letters:[{j:'ن',r:'n'},{j:'ا',r:'a'},{j:'س',r:'s'},{j:'ي',r:'i'}], jawi:'ناسي'},
+  {rm:'BUKU',  letters:[{j:'ب',r:'b'},{j:'و',r:'u'},{j:'ک',r:'k'},{j:'و',r:'u'}], jawi:'بوکو'},
+  {rm:'SUSU',  letters:[{j:'س',r:'s'},{j:'و',r:'u'},{j:'س',r:'s'},{j:'و',r:'u'}], jawi:'سوسو'}
+];
+let ei=0, escore=0, estep=0;
+function openEja(){ ei=0; escore=0; document.getElementById('escore').textContent=0;
+  document.getElementById('etot').textContent=EJA_WORDS.length;
+  document.getElementById('ejaDone').classList.add('hide');
+  document.getElementById('ejaPlay').classList.remove('hide');
+  go('eja'); loadWord(); }
+function loadWord(){
+  estep=0;
+  const w=EJA_WORDS[ei];
+  document.getElementById('enum').textContent=ei+1;
+  document.getElementById('wordRumi').textContent=w.rm;
+  document.getElementById('efb').innerHTML='';
+  document.getElementById('reveal').classList.add('hide');
+  // build slots (train) - visual right-to-left; first letter sits rightmost
+  const train=document.getElementById('train'); train.innerHTML='';
+  w.letters.forEach((L,i)=>{
+    const car=document.createElement('div'); car.className='car';
+    car.innerHTML=`<div class="slot" data-i="${i}"></div><div class="lab">${L.r}</div>`;
+    train.appendChild(car);
+  });
+  markActive();
+  // build scrambled tiles
+  const tiles=document.getElementById('tiles'); tiles.innerHTML='';
+  const order=w.letters.map((L,i)=>i).sort(()=>Math.random()-.5);
+  order.forEach(idx=>{
+    const b=document.createElement('button'); b.className='tile';
+    b.textContent=w.letters[idx].j; b.dataset.idx=idx;
+    b.onclick=()=>tapTile(b,idx);
+    tiles.appendChild(b);
+  });
+}
+function markActive(){
+  document.querySelectorAll('#train .slot').forEach(s=>{
+    s.classList.toggle('active', +s.dataset.i===estep && !s.classList.contains('filled'));
+  });
+}
+function tapTile(btn,idx){
+  const w=EJA_WORDS[ei];
+  if(w.letters[idx].j===w.letters[estep].j){ // padan huruf (mana-mana tile huruf yg sama diterima, cth dua "و")
+    sndTap();
+    const slot=document.querySelector(`#train .slot[data-i="${estep}"]`);
+    slot.textContent=w.letters[estep].j; slot.classList.add('filled');
+    btn.classList.add('used');
+    estep++;
+    markActive();
+    if(estep>=w.letters.length){ wordDone(); }
+  }else{
+    sndBad();
+    const fb=document.getElementById('efb');
+    fb.innerHTML=`<span class="no">❌ Bukan itu. Cari huruf <b>"${w.letters[estep].r.toUpperCase()}"</b> dahulu.</span>`;
+    btn.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:200});
+  }
+}
+function wordDone(){
+  const w=EJA_WORDS[ei];
+  escore++; sndGood();
+  document.getElementById('escore').textContent=escore;
+  document.getElementById('efb').innerHTML=`<span class="ok">✅ Hebat! Kamu eja "${w.rm}" dengan betul!</span>`;
+  const rv=document.getElementById('reveal'); rv.classList.remove('hide');
+  const extra = w.note ? `<div class="note" style="color:#e07a00;font-size:15px;margin-top:4px">💡 ${w.note}</div>` : '';
+  rv.innerHTML=`<div class="big-word">${w.jawi}</div><div class="note">⬅ Baca dari kanan ke kiri</div>${extra}
+    <button class="btn btn-g" style="margin-top:10px" onclick="nextWord()">${ei+1<EJA_WORDS.length?'Seterusnya ➡':'Tamat 🎉'}</button>`;
+}
+function nextWord(){
+  ei++;
+  if(ei>=EJA_WORDS.length){ return ejaEnd(); }
+  loadWord();
+}
+function ejaEnd(){
+  document.getElementById('ejaPlay').classList.add('hide');
+  const d=document.getElementById('ejaDone'); d.classList.remove('hide');
+  d.innerHTML=`<div class="star">🎉🚂🎉</div>
+    <h3>Syabas, Jurueja Jawi!</h3>
+    <p style="font-size:20px;font-weight:bold">Kamu eja ${escore} / ${EJA_WORDS.length} perkataan!</p>
+    <div style="margin-top:16px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-g" onclick="openEja()">🔁 Main Lagi</button>
+      <button class="btn btn-back" onclick="go('menu')">🏠 Menu</button>
+    </div>`;
+  sndGood();
+}
+
+/* ---------- INIT ---------- */
+buildChart();
+</script>
+</body>
+</html>
